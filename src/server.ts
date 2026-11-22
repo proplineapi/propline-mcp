@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.59.0";
+export const VERSION = "0.60.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1378,6 +1378,60 @@ export const tools: ToolDef[] = [
       client().getInjuryHistory(args.sport_key as string, {
         days: args.days as number | undefined,
         player: args.player as string | undefined,
+      }),
+  },
+  {
+    name: "propline_get_lineups",
+    title: "Get starting lineups",
+    description:
+      "Free-tier endpoint. Projected and confirmed NBA starting lineups for " +
+      "today's and tomorrow's games, per game and team: each player's role " +
+      "(starter, bench, inactive), status (expected until the team confirms, " +
+      "then confirmed) and since (when we first saw it). Read from the NBA's " +
+      "own lineups file every 60 seconds. Useful for: 'who is starting for " +
+      "the Celtics tonight', 'is the lineup confirmed yet' — check it before " +
+      "trusting a player prop.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string", description: "basketball_nba." },
+        team: { type: "string", description: "Optional team name or abbreviation, e.g. BOS." },
+        event_id: { type: "number", description: "Optional PropLine event id." },
+      },
+      required: ["sport_key"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().getLineups(args.sport_key as string, {
+        team: args.team as string | undefined,
+        eventId: args.event_id as number | undefined,
+      }),
+  },
+  {
+    name: "propline_get_lineup_history",
+    title: "Get lineup changes",
+    description:
+      "Free-tier endpoint. Every NBA lineup change over the last 1-90 days, " +
+      "newest first: old_role -> new_role and old_status -> new_status with " +
+      "the time we saw it (old_role null = first listed, new_role null = " +
+      "dropped from the lineup). History starts 2026-11-22. Pair with odds " +
+      "history to see how lines moved on a lineup change.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string", description: "basketball_nba." },
+        days: { type: "number", description: "1-90. Defaults to 7." },
+        player: { type: "string", description: "Optional player name (substring match)." },
+        event_id: { type: "number", description: "Optional PropLine event id." },
+      },
+      required: ["sport_key"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().getLineupHistory(args.sport_key as string, {
+        days: args.days as number | undefined,
+        player: args.player as string | undefined,
+        eventId: args.event_id as number | undefined,
       }),
   },  {
     name: "propline_get_referees",

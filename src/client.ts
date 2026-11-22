@@ -444,6 +444,27 @@ export class PropLineClient {
       player: opts.player,
     });
   }
+
+  getLineups(
+    sportKey: string,
+    opts: { team?: string; eventId?: number } = {}
+  ): Promise<unknown> {
+    return this.request(`/v1/sports/${encodeURIComponent(sportKey)}/lineups`, {
+      team: opts.team,
+      event_id: opts.eventId,
+    });
+  }
+
+  getLineupHistory(
+    sportKey: string,
+    opts: { days?: number; player?: string; eventId?: number } = {}
+  ): Promise<unknown> {
+    return this.request(`/v1/sports/${encodeURIComponent(sportKey)}/lineups/history`, {
+      days: opts.days,
+      player: opts.player,
+      event_id: opts.eventId,
+    });
+  }
   getReferees(
     sportKey: string,
     opts: { search?: string; since?: string; until?: string } = {}
