@@ -254,6 +254,25 @@ export class PropLineClient {
     return this.postRequest(`/v1/bets/settle`, bets);
   }
 
+  /** Register bets to be settled and pushed when their games grade. Hobby+. */
+  trackBets(bets: unknown[]): Promise<unknown> {
+    return this.postRequest(`/v1/bets`, bets);
+  }
+
+  /** List tracked bets (or one, by id). Hobby+. */
+  listTrackedBets(
+    opts: { betId?: number; status?: string; since?: string; limit?: number } = {},
+  ): Promise<unknown> {
+    if (opts.betId !== undefined) {
+      return this.request(`/v1/bets/${opts.betId}`, {});
+    }
+    return this.request(`/v1/bets`, {
+      status: opts.status,
+      since: opts.since,
+      limit: opts.limit === undefined ? undefined : String(opts.limit),
+    });
+  }
+
   /** Fair price of a parlay across games. Hobby+. */
   priceParlay(body: unknown): Promise<unknown> {
     return this.postRequest(`/v1/parlay/price`, body);

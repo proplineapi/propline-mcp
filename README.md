@@ -33,6 +33,8 @@ The model uses these tools transparently:
 | `propline_get_odds_closing` | Hobby+: opening **and** closing line per (book, market, outcome) — CLV helper. Accepts `period` to scope to a specific game period. |
 | `propline_grade_clv` | Hobby+: grade **placed** bets against their closing lines. Returns closing price, de-vigged closing fair (`fair_source` = sharpest book at close, not yours), `clv_pct` (price-vs-price, vig-blind) **and** `ev_vs_close_pct` (the honest number), plus the graded result once the game settles. Fail-closed matching; unstarted events come back `closing_is_final: false` and are excluded from the averages. `devig`: multiplicative or shin. |
 | `propline_settle_bets` | Hobby+: settle **placed** bets, singles or parlays: won / lost / push / void / half_won / half_lost, with the stat each settled on, payout and profit. Works at books and lines PropLine never stored (`source: computed`); quarter lines settle as two half-stakes; `pending` until graded. |
+| `propline_track_bets` | Hobby+: register placed bets (singles or parlays) so PropLine holds them and settles each when its games grade. `ref` makes retries safe; unmatched bets are `rejected` with a reason. Streaming Lite+ also get a `bet_settled` webhook. Writes to your account. |
+| `propline_list_tracked_bets` | Hobby+: tracked bets newest first with status (open / settled / expired), result, payout and profit; `bet_id` for one. |
 | `propline_price_parlay` | Hobby+: fair price of a parlay across games from the no-vig lines, each leg's best price, every book's product price, EV% of an offered price. Same-game legs flagged. |
 | `propline_lookup_event_ids` | Free: find PropLine's event (with result) from a sportsbook's own event id, an ESPN id or an MLB gamePk. |
 | `propline_price_sgp` | Hobby+: price a same-game parlay at the **book's own** correlated odds (FanDuel, DraftKings, BetOnline, LowVig — or `bookmaker: "all"` for every book side by side with `best_bookmaker`). Returns `sgp_price`, `independent_price` (product of the live single-leg prices) and `correlation_factor` (their ratio). Legs are named exactly as `/odds` names an outcome; matching is fail-closed. |
@@ -71,7 +73,7 @@ The model uses these tools transparently:
 
 ## Hosted endpoint (no install)
 
-The same 42 tools are served over **Streamable HTTP** at
+The same 47 tools are served over **Streamable HTTP** at
 
 ```
 https://mcp.prop-line.com/mcp

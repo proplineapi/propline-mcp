@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.57.0";
+export const VERSION = "0.58.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -714,6 +714,98 @@ export const tools: ToolDef[] = [
       additionalProperties: false,
     },
     handler: (args) => client().settleBets(args.bets as unknown[]),
+  },
+  {
+    name: "propline_track_bets",
+    title: "Track bets until they settle",
+    writes: true,
+    description:
+      "Hobby+ endpoint. Registers PLACED bets (singles or parlays) so " +
+      "PropLine holds them and settles each when its games are graded. " +
+      "Same bet fields as propline_settle_bets. Use this instead of " +
+      "propline_settle_bets when the game has NOT been played yet and the " +
+      "user wants the result later; read it back with " +
+      "propline_list_tracked_bets. Give each bet a ref: sending the same " +
+      "ref again returns the bet already held, so a retry never duplicates. " +
+      "Each bet comes back with bet_id and status: 'open' (held), 'settled' " +
+      "(the game was already graded) or 'rejected' with a reason (not " +
+      "stored: surface it). Streaming Lite and above also get a " +
+      "bet_settled webhook, and bet_regraded if an official stat correction " +
+      "changes the result. The response carries open_bets and " +
+      "open_bet_limit (Hobby/Pro 500). This stores data on the user's " +
+      "account: only call it when the user asked to track or save a bet.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        bets: {
+          type: "array",
+          maxItems: 200,
+          description:
+            "Bets to track. A single bet uses the leg fields directly; a " +
+            "parlay sets legs.",
+          items: {
+            type: "object",
+            properties: {
+              ref: { type: "string", description: "Your id for the bet; makes retries safe." },
+              stake: { type: "number", description: "Defaults to 1." },
+              sport_key: { type: "string" },
+              event_id: { type: ["string", "number"] },
+              market: { type: "string" },
+              selection: {
+                type: "string",
+                description:
+                  "Player for a prop, team for a game line, 'Over'/'Under' for a game total.",
+              },
+              side: { type: "string", description: "Over/Under/Yes/No for two-way markets." },
+              point: { type: "number", description: "The bettor's line." },
+              period: { type: "string", description: "Canonical period code (q1, h1, f5). Omit for full game." },
+              team: { type: "string", description: "Scope a totals bet to one team's total." },
+              bookmaker: { type: "string", description: "Optional book the bet was placed at." },
+              price: { type: "number", description: "American odds taken. Needed for payout." },
+              legs: {
+                type: "array",
+                maxItems: 20,
+                description: "Parlay legs; each has the single-bet fields above.",
+                items: { type: "object" },
+              },
+            },
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["bets"],
+      additionalProperties: false,
+    },
+    handler: (args) => client().trackBets(args.bets as unknown[]),
+  },
+  {
+    name: "propline_list_tracked_bets",
+    title: "List tracked bets and their results",
+    description:
+      "Hobby+ endpoint. Lists the bets registered with propline_track_bets, " +
+      "newest first, each with status (open / settled / expired), result, " +
+      "payout, profit and legs. Pass bet_id for one bet. status filters; " +
+      "since (ISO timestamp) returns only bets settled or regraded at or " +
+      "after it. 'open' means the game is not graded yet: say so, do not " +
+      "guess. 'expired' means the game was never graded within 14 days. " +
+      "regraded_at is set when an official stat correction changed a result.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        bet_id: { type: "number", description: "Return just this bet." },
+        status: { type: "string", enum: ["open", "settled", "expired"] },
+        since: { type: "string", description: "ISO timestamp." },
+        limit: { type: "number", description: "1-500, default 100." },
+      },
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().listTrackedBets({
+        betId: args.bet_id as number | undefined,
+        status: args.status as string | undefined,
+        since: args.since as string | undefined,
+        limit: args.limit as number | undefined,
+      }),
   },
   {
     name: "propline_price_parlay",
