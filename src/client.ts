@@ -273,6 +273,13 @@ export class PropLineClient {
     });
   }
 
+  /** A tipster's public verified record. */
+  getVerifiedRecord(handle: string, limit?: number): Promise<unknown> {
+    return this.request(`/v1/records/${encodeURIComponent(handle)}`, {
+      limit: limit === undefined ? undefined : String(limit),
+    });
+  }
+
   /** Fair price of a parlay across games. Hobby+. */
   priceParlay(body: unknown): Promise<unknown> {
     return this.postRequest(`/v1/parlay/price`, body);

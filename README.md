@@ -35,6 +35,7 @@ The model uses these tools transparently:
 | `propline_settle_bets` | Hobby+: settle **placed** bets, singles or parlays: won / lost / push / void / half_won / half_lost, with the stat each settled on, payout and profit. Works at books and lines PropLine never stored (`source: computed`); quarter lines settle as two half-stakes; `pending` until graded. |
 | `propline_track_bets` | Hobby+: register placed bets (singles or parlays) so PropLine holds them and settles each when its games grade. `ref` makes retries safe; unmatched bets are `rejected` with a reason. Streaming Lite+ also get a `bet_settled` webhook. Writes to your account. |
 | `propline_list_tracked_bets` | Hobby+: tracked bets newest first with status (open / settled / expired), result, payout and profit; `bet_id` for one. |
+| `propline_get_verified_record` | A tipster's public verified record by handle: all-time and last-30-day won/lost, units, ROI and each graded pick. Picks were logged before the game at a real book price and cannot be deleted. Any plan. |
 | `propline_price_parlay` | Hobby+: fair price of a parlay across games from the no-vig lines, each leg's best price, every book's product price, EV% of an offered price. Same-game legs flagged. |
 | `propline_lookup_event_ids` | Free: find PropLine's event (with result) from a sportsbook's own event id, an ESPN id or an MLB gamePk. |
 | `propline_price_sgp` | Hobby+: price a same-game parlay at the **book's own** correlated odds (FanDuel, DraftKings, BetOnline, LowVig — or `bookmaker: "all"` for every book side by side with `best_bookmaker`). Returns `sgp_price`, `independent_price` (product of the live single-leg prices) and `correlation_factor` (their ratio). Legs are named exactly as `/odds` names an outcome; matching is fail-closed. |
@@ -73,7 +74,7 @@ The model uses these tools transparently:
 
 ## Hosted endpoint (no install)
 
-The same 47 tools are served over **Streamable HTTP** at
+The same 48 tools are served over **Streamable HTTP** at
 
 ```
 https://mcp.prop-line.com/mcp

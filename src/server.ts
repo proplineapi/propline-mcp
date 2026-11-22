@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.58.0";
+export const VERSION = "0.59.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -806,6 +806,34 @@ export const tools: ToolDef[] = [
         since: args.since as string | undefined,
         limit: args.limit as number | undefined,
       }),
+  },
+  {
+    name: "propline_get_verified_record",
+    title: "A tipster's verified betting record",
+    description:
+      "Public, works on any plan. Returns a tipster's verified record by " +
+      "handle (the name in prop-line.com/record/{handle}): all_time and " +
+      "last_30_days with picks, won, lost, push_or_void, win_pct, " +
+      "units_staked, units_profit and roi_pct, plus each graded pick. Every " +
+      "pick was logged with PropLine before its game started, at a price no " +
+      "better than the best price a tracked sportsbook was showing, cannot " +
+      "be edited or deleted, and was graded against official stats. " +
+      "pending = picks awaiting a result; not_yet_started = picks hidden " +
+      "until their game starts. Use it to check a tipster's claimed record. " +
+      "Report the numbers as they are: a small sample (under ~100 picks) " +
+      "says little, and a past record does not predict future results. A " +
+      "404 means no such record.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        handle: { type: "string", description: "The record's handle." },
+        limit: { type: "number", description: "Picks to return, 1-200 (default 100)." },
+      },
+      required: ["handle"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().getVerifiedRecord(args.handle as string, args.limit as number | undefined),
   },
   {
     name: "propline_price_parlay",
