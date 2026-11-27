@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.61.0";
+export const VERSION = "0.62.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1334,7 +1334,10 @@ export const tools: ToolDef[] = [
       "NHL or MLB: each listed player with status (Out, Questionable, " +
       "Day-To-Day, 15-Day-IL...), status_code, injury, expected return and " +
       "status_since (when the current status began). Source: ESPN, every 10 " +
-      "minutes. Useful for: 'who is out for the Chiefs', 'which NBA players " +
+      "minutes. NBA rows also carry the NBA's own official injury report " +
+      "(official_status Out/Doubtful/Questionable/Probable/Available, " +
+      "official_reason, official_report_at, official_game_at); fantasy_status " +
+      "is ESPN's OUT/GTD/OFS. Useful for: 'who is out for the Chiefs', 'which NBA players " +
       "are questionable tonight' — check it before trusting a player prop.",
     inputSchema: {
       type: "object",
@@ -1362,7 +1365,8 @@ export const tools: ToolDef[] = [
     description:
       "Free-tier endpoint. Every injury status change in a sport over the last " +
       "1-90 days, newest first: old_status -> new_status with the time we saw " +
-      "it (new_status null = came off the report). History starts " +
+      "it (new_status null = came off the report). change_type is espn or " +
+      "official (an NBA official report change). History starts " +
       "2026-10-18. Pair with odds history to see how lines moved on a ruling.",
     inputSchema: {
       type: "object",
@@ -1435,7 +1439,57 @@ export const tools: ToolDef[] = [
         player: args.player as string | undefined,
         eventId: args.event_id as number | undefined,
       }),
-  },  {
+  },
+  {
+    name: "propline_get_splits",
+    title: "Get DraftKings betting splits",
+    description:
+      "Free-tier endpoint. DraftKings betting splits on the main game lines " +
+      "(moneyline, spread, total): for each side, handle_pct (share of " +
+      "DraftKings Sportsbook's own customers' money) and bets_pct (share of " +
+      "their bet count), with the current point and American price. These " +
+      "are DraftKings customers only, not the whole betting market. Useful " +
+      "for: 'where is the money on DraftKings for the Chiefs game'.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string", description: "football_nfl, basketball_nba, hockey_nhl, baseball_mlb, basketball_wnba, mma_ufc, football_ncaaf, basketball_ncaab, basketball_ncaaw, soccer_epl, soccer_uefa_champions_league, soccer_uefa_europa_league or soccer_mls." },
+        event_id: { type: "number", description: "Optional PropLine event id." },
+        market: { type: "string", enum: ["moneyline", "spread", "total"], description: "Optional market." },
+      },
+      required: ["sport_key"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().getSplits(args.sport_key as string, {
+        eventId: args.event_id as number | undefined,
+        market: args.market as string | undefined,
+      }),
+  },
+  {
+    name: "propline_get_split_history",
+    title: "Get DraftKings betting split changes",
+    description:
+      "Free-tier endpoint. Every recorded change in DraftKings customers' " +
+      "handle_pct and bets_pct for one game, oldest first, with the point and " +
+      "price at each change. Pass event_id or dk_event_id (one is required).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string", description: "football_nfl, basketball_nba, hockey_nhl, baseball_mlb, basketball_wnba, mma_ufc, football_ncaaf, basketball_ncaab, basketball_ncaaw, soccer_epl, soccer_uefa_champions_league, soccer_uefa_europa_league or soccer_mls." },
+        event_id: { type: "number", description: "PropLine event id." },
+        dk_event_id: { type: "string", description: "DraftKings event id." },
+      },
+      required: ["sport_key"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().getSplitHistory(args.sport_key as string, {
+        eventId: args.event_id as number | undefined,
+        dkEventId: args.dk_event_id === undefined ? undefined : String(args.dk_event_id),
+      }),
+  },
+  {
     name: "propline_get_referees",
     title: "Get referee card stats",
     description:

@@ -54,6 +54,8 @@ The model uses these tools transparently:
 | `propline_get_injury_history` | Injury status changes over the last 1-90 days (free) |
 | `propline_get_lineups` | Lineups for NBA, NFL and NHL: starters, inactives, scratches (free) |
 | `propline_get_lineup_history` | Lineup changes over the last 1-90 days (free) |
+| `propline_get_splits` | DraftKings betting splits: DraftKings customers' handle % and bets % per side (free) |
+| `propline_get_split_history` | DraftKings handle % / bets % changes for one game (free) |
 | `propline_get_referees` | Referee card stats — cards per match, last and next match (32 soccer leagues, free) |
 | `propline_get_referee_matches` | One referee's matches with each team's cards (32 soccer leagues, free) |
 | `propline_get_market_coverage` | Every market each book prices on upcoming games, and on how many (free) |
@@ -76,7 +78,7 @@ The model uses these tools transparently:
 
 ## Hosted endpoint (no install)
 
-The same 50 tools are served over **Streamable HTTP** at
+The same 52 tools are served over **Streamable HTTP** at
 
 ```
 https://mcp.prop-line.com/mcp
@@ -141,7 +143,7 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
 }
 ```
 
-Restart Claude Desktop. The hammer icon should show 30 PropLine tools. (Or skip the install and add `https://mcp.prop-line.com/mcp` as a custom connector — see the hosted endpoint above.)
+Restart Claude Desktop. The hammer icon should show 52 PropLine tools. (Or skip the install and add `https://mcp.prop-line.com/mcp` as a custom connector — see the hosted endpoint above.)
 
 #### Claude Code
 

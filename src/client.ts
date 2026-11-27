@@ -465,6 +465,26 @@ export class PropLineClient {
       event_id: opts.eventId,
     });
   }
+
+  getSplits(
+    sportKey: string,
+    opts: { eventId?: number; market?: string } = {}
+  ): Promise<unknown> {
+    return this.request(`/v1/sports/${encodeURIComponent(sportKey)}/splits`, {
+      event_id: opts.eventId,
+      market: opts.market,
+    });
+  }
+
+  getSplitHistory(
+    sportKey: string,
+    opts: { eventId?: number; dkEventId?: string } = {}
+  ): Promise<unknown> {
+    return this.request(`/v1/sports/${encodeURIComponent(sportKey)}/splits/history`, {
+      event_id: opts.eventId,
+      dk_event_id: opts.dkEventId,
+    });
+  }
   getReferees(
     sportKey: string,
     opts: { search?: string; since?: string; until?: string } = {}
