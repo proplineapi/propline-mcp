@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.63.0";
+export const VERSION = "0.64.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -834,6 +834,27 @@ export const tools: ToolDef[] = [
     },
     handler: (args) =>
       client().getVerifiedRecord(args.handle as string, args.limit as number | undefined),
+  },
+  {
+    name: "propline_get_bet_slip",
+    title: "A shared bet slip with live status",
+    description:
+      "Public, works on any plan. Returns a bet slip someone shared " +
+      "(the id in prop-line.com/slip/{slip_id}): each bet's pick, stake, " +
+      "to_win and result, and per leg the game (status, score, period, " +
+      "clock) and, while live, progress (the player's stat so far vs the " +
+      "line, or the running total). summary has staked, to_win (open bets) " +
+      "and profit (settled bets). Results are PropLine's grading against " +
+      "official stats. A 404 means no such slip.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slip_id: { type: "string", description: "The slip id from the share link." },
+      },
+      required: ["slip_id"],
+      additionalProperties: false,
+    },
+    handler: (args) => client().getBetSlip(args.slip_id as string),
   },
   {
     name: "propline_price_parlay",

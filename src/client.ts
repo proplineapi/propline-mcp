@@ -280,6 +280,11 @@ export class PropLineClient {
     });
   }
 
+  /** A shared bet slip with live status. Public. */
+  getBetSlip(slipId: string): Promise<unknown> {
+    return this.request(`/v1/slips/${encodeURIComponent(slipId)}`, {});
+  }
+
   /** Fair price of a parlay across games. Hobby+. */
   priceParlay(body: unknown): Promise<unknown> {
     return this.postRequest(`/v1/parlay/price`, body);
