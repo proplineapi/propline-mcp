@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.62.0";
+export const VERSION = "0.63.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1411,6 +1411,30 @@ export const tools: ToolDef[] = [
       client().getLineups(args.sport_key as string, {
         team: args.team as string | undefined,
         eventId: args.event_id as number | undefined,
+      }),
+  },
+  {
+    name: "propline_get_player_ids",
+    title: "Get NBA player id crosswalk",
+    description:
+      "Free-tier endpoint. Every active NBA player with our player_id (the id " +
+      "on odds outcomes), the NBA personId and ESPN's athlete id (null unless " +
+      "team + name match one player on each side). Refreshed daily. Useful for " +
+      "joining PropLine odds to ESPN or NBA stats without matching names.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string", description: "basketball_nba." },
+        team: { type: "string", description: "Optional team name or abbreviation, e.g. BOS." },
+        search: { type: "string", description: "Optional name substring." },
+      },
+      required: ["sport_key"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().getPlayerIds(args.sport_key as string, {
+        team: args.team as string | undefined,
+        search: args.search as string | undefined,
       }),
   },
   {

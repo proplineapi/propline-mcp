@@ -455,6 +455,16 @@ export class PropLineClient {
     });
   }
 
+  getPlayerIds(
+    sportKey: string,
+    opts: { team?: string; search?: string } = {}
+  ): Promise<unknown> {
+    return this.request(`/v1/sports/${encodeURIComponent(sportKey)}/players/ids`, {
+      team: opts.team,
+      search: opts.search,
+    });
+  }
+
   getLineupHistory(
     sportKey: string,
     opts: { days?: number; player?: string; eventId?: number } = {}
