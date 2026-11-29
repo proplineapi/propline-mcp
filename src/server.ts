@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.64.0";
+export const VERSION = "0.65.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -356,6 +356,11 @@ export const tools: ToolDef[] = [
           description:
             "When true, every outcome carries depth: up to three order-book levels beyond the served price, each {price (American), size (dollars)}. [] for books whose depth PropLine does not read (sportsbooks).",
         },
+        include_fees: {
+          type: "boolean",
+          description:
+            "When true, every outcome of an exchange or prediction market (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Matchbook, Smarkets, Betfair Exchange, SX Bet, BetDEX) carries price_after_fees — the American price a retail taker actually gets after that venue's published fee — and its bookmaker block carries fee_rule. price stays gross.",
+        },
       },
       required: ["sport_key"],
       additionalProperties: false,
@@ -369,6 +374,7 @@ export const tools: ToolDef[] = [
         includeLinks: args.include_links as boolean | undefined,
         includeBookIds: args.include_book_ids as boolean | undefined,
         includeDepth: args.include_depth as boolean | undefined,
+        includeFees: args.include_fees as boolean | undefined,
       }),
   },
   {

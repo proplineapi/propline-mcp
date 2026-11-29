@@ -140,6 +140,7 @@ export class PropLineClient {
       includeLinks?: boolean;
       includeBookIds?: boolean;
       includeDepth?: boolean;
+      includeFees?: boolean;
     } = {},
   ): Promise<unknown> {
     const params = {
@@ -149,6 +150,7 @@ export class PropLineClient {
       includeLinks: opts.includeLinks ? "true" : undefined,
       includeBookIds: opts.includeBookIds ? "true" : undefined,
       includeDepth: opts.includeDepth ? "true" : undefined,
+      includeFees: opts.includeFees ? "true" : undefined,
     };
     if (opts.eventId) {
       return this.request(
