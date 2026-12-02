@@ -921,7 +921,7 @@ export const tools: ToolDef[] = [
       "book on the same legs in one call — then the response is {quotes, " +
       "errors, best_bookmaker}, and best_bookmaker is the book charging " +
       "the smallest correlation reduction (use 'all' whenever the user " +
-      "asks which book to bet an SGP at). Send 2-10 legs from ONE " +
+      "asks which book to bet an SGP at). Send 2-20 legs from ONE " +
       "event, each named exactly as propline_get_odds names an outcome: " +
       "market key, name (team / Over / Under / player for YES-only props), " +
       "description (the player on a two-way prop, '' for game lines), point " +
