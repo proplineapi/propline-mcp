@@ -391,8 +391,8 @@ export class PropLineClient {
     });
   }
 
-  getEventIds(sportKey: string): Promise<unknown> {
-    return this.request(`/v1/sports/${sportKey}/ids`);
+  getEventIds(sportKey: string, opts: { from?: string; to?: string } = {}): Promise<unknown> {
+    return this.request(`/v1/sports/${sportKey}/ids`, { from: opts.from, to: opts.to });
   }
 
   lookupEventIds(opts: {

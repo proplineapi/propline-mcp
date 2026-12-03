@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.66.1";
+export const VERSION = "0.67.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1220,16 +1220,26 @@ export const tools: ToolDef[] = [
       "merged_from_event_ids, and each sportsbook's own event id + link " +
       "under books. Useful for: 'join PropLine events onto ESPN / the MLB " +
       "Stats API / a sportsbook's own feed', 'what is DraftKings' id for " +
-      "this game'.",
+      "this game'. Pass from/to (YYYY-MM-DD, UTC, up to 400 days) to list " +
+      "past events instead of the default window.",
     inputSchema: {
       type: "object",
       properties: {
         sport_key: { type: "string", description: "Sport key, e.g. baseball_mlb." },
+        from: {
+          type: "string",
+          description: "Optional start date YYYY-MM-DD (UTC). With to, lists past events (span up to 400 days).",
+        },
+        to: { type: "string", description: "Optional end date YYYY-MM-DD (UTC)." },
       },
       required: ["sport_key"],
       additionalProperties: false,
     },
-    handler: (args) => client().getEventIds(args.sport_key as string),
+    handler: (args) =>
+      client().getEventIds(args.sport_key as string, {
+        from: args.from as string | undefined,
+        to: args.to as string | undefined,
+      }),
   },
   {
     name: "propline_lookup_event_ids",
