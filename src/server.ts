@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.69.0";
+export const VERSION = "0.70.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1452,12 +1452,14 @@ export const tools: ToolDef[] = [
   },
   {
     name: "propline_get_nba_plays",
-    title: "Get NBA or NHL play-by-play",
+    title: "Get NBA, NHL or NFL play-by-play",
     description:
       "Free-tier endpoint. Every play of one NBA game (2019-20 season on) or " +
       "NHL game (sport_key hockey_nhl: goals, shots, blocks, faceoffs, hits, " +
       "penalties with nhl:{playerId} ids, rink x/y, strength and players on " +
-      "ice from the shift charts). NBA: " +
+      "ice from the shift charts) or NFL / college football game (sport_key " +
+      "football_nfl / football_ncaaf: every play with participants as " +
+      "espn:{athleteId} + role, down, distance, yard line, yards). NBA: " +
       "completed or live) from the NBA's own feed: period, clock, type (2pt, " +
       "3pt, freethrow, foul, substitution, rebound, turnover...), player ids " +
       "(nba:{personId}), score, shot result with assist and blocker ids, the " +
@@ -1470,7 +1472,7 @@ export const tools: ToolDef[] = [
       type: "object",
       properties: {
         event_id: { type: "number", description: "PropLine event id of an NBA or NHL game." },
-        sport_key: { type: "string", description: "basketball_nba (default) or hockey_nhl." },
+        sport_key: { type: "string", description: "basketball_nba (default), hockey_nhl, football_nfl or football_ncaaf." },
         period: { type: "number", description: "Optional period (1-4, 5+ = overtime)." },
         types: { type: "string", description: "Optional comma-separated play types, e.g. 2pt,3pt,freethrow." },
         player_id: { type: "string", description: "Optional player id (nba:{personId} or nhl:{playerId}); matches the actor or any other player on the play." },
@@ -1497,10 +1499,13 @@ export const tools: ToolDef[] = [
         "assist1_player_id", "assist2_player_id", "goalie_in_net_id", "faceoff_loser_id",
         "hittee_player_id", "penalty_drawn_by_id",
       ];
+      const inParticipants = (p: Record<string, unknown>) =>
+        Array.isArray(p.participants) &&
+        (p.participants as Array<{ player_id?: string }>).some((x) => x.player_id === pid);
       let plays = g.plays.filter((p) =>
         (args.period === undefined || p.period === args.period) &&
         (!types || types.has(String(p.type))) &&
-        (!pid || idKeys.some((k) => p[k] === pid))
+        (!pid || idKeys.some((k) => p[k] === pid) || inParticipants(p))
       );
       const matched = plays.length;
       const limit = typeof args.limit === "number" ? (args.limit as number) : 200;
