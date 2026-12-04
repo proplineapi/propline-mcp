@@ -462,6 +462,13 @@ export class PropLineClient {
     });
   }
 
+  getEventPlays(eventId: number | string, sportKey = "basketball_nba"): Promise<unknown> {
+    return this.request(
+      `/v1/sports/${encodeURIComponent(sportKey)}/events/${encodeURIComponent(String(eventId))}/plays`,
+      {}
+    );
+  }
+
   getPlayerIds(
     sportKey: string,
     opts: { team?: string; search?: string } = {}

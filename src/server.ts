@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.67.0";
+export const VERSION = "0.68.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1449,6 +1449,57 @@ export const tools: ToolDef[] = [
         team: args.team as string | undefined,
         eventId: args.event_id as number | undefined,
       }),
+  },
+  {
+    name: "propline_get_nba_plays",
+    title: "Get NBA play-by-play",
+    description:
+      "Free-tier endpoint. Every play of one NBA game (2019-20 season on, " +
+      "completed or live) from the NBA's own feed: period, clock, type (2pt, " +
+      "3pt, freethrow, foul, substitution, rebound, turnover...), player ids " +
+      "(nba:{personId}), score, shot result with assist and blocker ids, the " +
+      "fouled player, free throw N of M, plus the starters and every player. " +
+      "A full game is ~550 plays, so filter by period, types or player_id; " +
+      "set include_on_court to get the five players on court per team after " +
+      "each play. Useful for: 'how did Wembanyama's blocks happen', 'who " +
+      "shot the free throws in the 4th quarter'.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        event_id: { type: "number", description: "PropLine event id of an NBA game." },
+        period: { type: "number", description: "Optional period (1-4, 5+ = overtime)." },
+        types: { type: "string", description: "Optional comma-separated play types, e.g. 2pt,3pt,freethrow." },
+        player_id: { type: "string", description: "Optional player id (nba:{personId}); matches the actor, assister, blocker, stealer or fouled player." },
+        include_on_court: { type: "boolean", description: "Include on_court lineups per play (default false)." },
+        limit: { type: "number", description: "Max plays returned (default 200)." },
+      },
+      required: ["event_id"],
+      additionalProperties: false,
+    },
+    handler: async (args) => {
+      const g = (await client().getEventPlays(args.event_id as number)) as {
+        plays: Array<Record<string, unknown>>;
+        [k: string]: unknown;
+      };
+      const types = typeof args.types === "string"
+        ? new Set((args.types as string).split(",").map((t) => t.trim()).filter(Boolean))
+        : null;
+      const pid = args.player_id as string | undefined;
+      const idKeys = ["player_id", "assist_player_id", "block_player_id", "steal_player_id", "foul_drawn_player_id"];
+      let plays = g.plays.filter((p) =>
+        (args.period === undefined || p.period === args.period) &&
+        (!types || types.has(String(p.type))) &&
+        (!pid || idKeys.some((k) => p[k] === pid))
+      );
+      const matched = plays.length;
+      const limit = typeof args.limit === "number" ? (args.limit as number) : 200;
+      plays = plays.slice(0, limit).map((p) => {
+        if (args.include_on_court) return p;
+        const { on_court: _drop, ...rest } = p;
+        return rest;
+      });
+      return { ...g, plays_matched: matched, plays };
+    },
   },
   {
     name: "propline_get_player_ids",
