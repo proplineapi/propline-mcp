@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.68.0";
+export const VERSION = "0.69.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1452,9 +1452,12 @@ export const tools: ToolDef[] = [
   },
   {
     name: "propline_get_nba_plays",
-    title: "Get NBA play-by-play",
+    title: "Get NBA or NHL play-by-play",
     description:
-      "Free-tier endpoint. Every play of one NBA game (2019-20 season on, " +
+      "Free-tier endpoint. Every play of one NBA game (2019-20 season on) or " +
+      "NHL game (sport_key hockey_nhl: goals, shots, blocks, faceoffs, hits, " +
+      "penalties with nhl:{playerId} ids, rink x/y, strength and players on " +
+      "ice from the shift charts). NBA: " +
       "completed or live) from the NBA's own feed: period, clock, type (2pt, " +
       "3pt, freethrow, foul, substitution, rebound, turnover...), player ids " +
       "(nba:{personId}), score, shot result with assist and blocker ids, the " +
@@ -1466,18 +1469,22 @@ export const tools: ToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        event_id: { type: "number", description: "PropLine event id of an NBA game." },
+        event_id: { type: "number", description: "PropLine event id of an NBA or NHL game." },
+        sport_key: { type: "string", description: "basketball_nba (default) or hockey_nhl." },
         period: { type: "number", description: "Optional period (1-4, 5+ = overtime)." },
         types: { type: "string", description: "Optional comma-separated play types, e.g. 2pt,3pt,freethrow." },
-        player_id: { type: "string", description: "Optional player id (nba:{personId}); matches the actor, assister, blocker, stealer or fouled player." },
-        include_on_court: { type: "boolean", description: "Include on_court lineups per play (default false)." },
+        player_id: { type: "string", description: "Optional player id (nba:{personId} or nhl:{playerId}); matches the actor or any other player on the play." },
+        include_on_court: { type: "boolean", description: "Include on_court (NBA) / on_ice (NHL) lineups per play (default false)." },
         limit: { type: "number", description: "Max plays returned (default 200)." },
       },
       required: ["event_id"],
       additionalProperties: false,
     },
     handler: async (args) => {
-      const g = (await client().getEventPlays(args.event_id as number)) as {
+      const g = (await client().getEventPlays(
+        args.event_id as number,
+        (args.sport_key as string | undefined) ?? "basketball_nba",
+      )) as {
         plays: Array<Record<string, unknown>>;
         [k: string]: unknown;
       };
@@ -1485,7 +1492,11 @@ export const tools: ToolDef[] = [
         ? new Set((args.types as string).split(",").map((t) => t.trim()).filter(Boolean))
         : null;
       const pid = args.player_id as string | undefined;
-      const idKeys = ["player_id", "assist_player_id", "block_player_id", "steal_player_id", "foul_drawn_player_id"];
+      const idKeys = [
+        "player_id", "assist_player_id", "block_player_id", "steal_player_id", "foul_drawn_player_id",
+        "assist1_player_id", "assist2_player_id", "goalie_in_net_id", "faceoff_loser_id",
+        "hittee_player_id", "penalty_drawn_by_id",
+      ];
       let plays = g.plays.filter((p) =>
         (args.period === undefined || p.period === args.period) &&
         (!types || types.has(String(p.type))) &&
@@ -1495,7 +1506,7 @@ export const tools: ToolDef[] = [
       const limit = typeof args.limit === "number" ? (args.limit as number) : 200;
       plays = plays.slice(0, limit).map((p) => {
         if (args.include_on_court) return p;
-        const { on_court: _drop, ...rest } = p;
+        const { on_court: _drop, on_ice: _drop2, ...rest } = p;
         return rest;
       });
       return { ...g, plays_matched: matched, plays };

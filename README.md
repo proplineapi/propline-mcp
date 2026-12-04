@@ -54,7 +54,7 @@ The model uses these tools transparently:
 | `propline_get_injuries` | Current injury report for NFL, NCAAF, NBA, WNBA, NHL, MLB (free) |
 | `propline_get_injury_history` | Injury status changes over the last 1-90 days (free) |
 | `propline_get_lineups` | Lineups for NBA, NFL and NHL: starters, inactives, scratches (free) |
-| `propline_get_nba_plays` | NBA play-by-play: every play with clock, player ids, shots, fouls, subs, lineups on court (free) |
+| `propline_get_nba_plays` | NBA and NHL play-by-play: every play with clock, player ids, shots, fouls/penalties, subs, players on court / on ice (free) |
 | `propline_get_player_ids` | NBA player id crosswalk: our player_id, NBA personId, ESPN athlete id (free) |
 | `propline_get_lineup_history` | Lineup changes over the last 1-90 days (free) |
 | `propline_get_splits` | DraftKings betting splits: DraftKings customers' handle % and bets % per side (free) |
