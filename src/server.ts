@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.70.0";
+export const VERSION = "0.71.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1085,7 +1085,16 @@ export const tools: ToolDef[] = [
         days_from: {
           type: "number",
           description:
-            "How many past days of completed games to include. Defaults to 1.",
+            "How many past days of completed games to include (max 30). Defaults to 3.",
+        },
+        date_from: {
+          type: "string",
+          description:
+            "First day, YYYY-MM-DD (UTC), for older games (college football back to 2016). Overrides days_from.",
+        },
+        date_to: {
+          type: "string",
+          description: "Last day, YYYY-MM-DD (UTC), inclusive. At most 31 days per call.",
         },
       },
       required: ["sport_key"],
@@ -1094,6 +1103,29 @@ export const tools: ToolDef[] = [
     handler: (args) =>
       client().getScores(args.sport_key as string, {
         daysFrom: args.days_from as number | undefined,
+        dateFrom: args.date_from as string | undefined,
+        dateTo: args.date_to as string | undefined,
+      }),
+  },
+  {
+    name: "propline_list_teams",
+    title: "List teams",
+    description:
+      "Free-tier endpoint. Every team in a sport with team_key (same as " +
+      "home_team_key on events), name, team_id (same as home_team_id) and " +
+      "logo_url. NFL, NBA, NHL, MLB, WNBA, college football and basketball, soccer.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string", description: "e.g. basketball_ncaab." },
+        search: { type: "string", description: "Optional name or key fragment." },
+      },
+      required: ["sport_key"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().getTeams(args.sport_key as string, {
+        search: args.search as string | undefined,
       }),
   },
   {
@@ -1519,16 +1551,16 @@ export const tools: ToolDef[] = [
   },
   {
     name: "propline_get_player_ids",
-    title: "Get NBA player id crosswalk",
+    title: "Get NBA / NFL player id crosswalk",
     description:
-      "Free-tier endpoint. Every active NBA player with our player_id (the id " +
-      "on odds outcomes), the NBA personId and ESPN's athlete id (null unless " +
-      "team + name match one player on each side). Refreshed daily. Useful for " +
+      "Free-tier endpoint. Every active NBA or NFL player with our player_id (the id " +
+      "on odds outcomes), ESPN's athlete id, the NBA personId (NBA), jersey and " +
+      "position. Refreshed daily. Useful for " +
       "joining PropLine odds to ESPN or NBA stats without matching names.",
     inputSchema: {
       type: "object",
       properties: {
-        sport_key: { type: "string", description: "basketball_nba." },
+        sport_key: { type: "string", description: "basketball_nba or football_nfl." },
         team: { type: "string", description: "Optional team name or abbreviation, e.g. BOS." },
         search: { type: "string", description: "Optional name substring." },
       },
