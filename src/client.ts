@@ -358,9 +358,20 @@ export class PropLineClient {
 
   // ----- Scores + stats + resolution -----
 
-  getScores(sportKey: string, opts: { daysFrom?: number } = {}): Promise<unknown> {
+  getScores(
+    sportKey: string,
+    opts: { daysFrom?: number; dateFrom?: string; dateTo?: string } = {}
+  ): Promise<unknown> {
     return this.request(`/v1/sports/${sportKey}/scores`, {
       daysFrom: opts.daysFrom,
+      date_from: opts.dateFrom,
+      date_to: opts.dateTo,
+    });
+  }
+
+  getTeams(sportKey: string, opts: { search?: string } = {}): Promise<unknown> {
+    return this.request(`/v1/sports/${encodeURIComponent(sportKey)}/teams`, {
+      search: opts.search,
     });
   }
 
