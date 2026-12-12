@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.71.1";
+export const VERSION = "0.71.2";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1853,7 +1853,7 @@ export const tools: ToolDef[] = [
       "Per (book, market, outcome): opening line, latest line, signed " +
       "implied-probability shift, point shift, direction. The steam[] " +
       "array flags outcomes that multiple books moved the same direction — " +
-      "the classic sharp-money signal, computed across all 118 books " +
+      "the classic sharp-money signal, computed across all 131 books " +
       "PropLine polls. When a book moves the line itself, that outcome's " +
       "prob_shift is null and direction is 'line_moved' (excluded from the " +
       "steam signal). No pull-only odds API can produce this. Each outcome " +
