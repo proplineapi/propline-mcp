@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.71.2";
+export const VERSION = "0.72.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -950,6 +950,14 @@ export const tools: ToolDef[] = [
           type: "string",
           description: "fanduel (default), draftkings, betonlineag, lowvig, or all (every book side by side).",
         },
+        include_estimates: {
+          type: "boolean",
+          description:
+            "With bookmaker 'all': add `estimates`, PropLine's own ESTIMATE of " +
+            "the DraftKings parlay price (DraftKings' own is unavailable). NBA " +
+            "pregame, 2-3 legs. Always tell the user it is an estimate, not a " +
+            "DraftKings price.",
+        },
         legs: {
           type: "array",
           minItems: 2,
@@ -984,6 +992,7 @@ export const tools: ToolDef[] = [
         args.event_id as string | number,
         args.legs as unknown[],
         (args.bookmaker as string | undefined) ?? "fanduel",
+        args.include_estimates === true,
       ),
   },
   {

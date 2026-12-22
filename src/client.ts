@@ -301,10 +301,11 @@ export class PropLineClient {
     eventId: string | number,
     legs: unknown[],
     bookmaker = "fanduel",
+    includeEstimates = false,
   ): Promise<unknown> {
     return this.postRequest(
       `/v1/sports/${encodeURIComponent(sportKey)}/events/${encodeURIComponent(String(eventId))}/sgp`,
-      { bookmaker, legs },
+      { bookmaker, legs, ...(includeEstimates ? { include_estimates: true } : {}) },
     );
   }
 
