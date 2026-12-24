@@ -384,6 +384,28 @@ export class PropLineClient {
     });
   }
 
+  getStandings(sportKey: string, opts: { season?: string } = {}): Promise<unknown> {
+    return this.request(`/v1/sports/${encodeURIComponent(sportKey)}/standings`, {
+      season: opts.season,
+    });
+  }
+
+  getPlayerSeasonStats(
+    sportKey: string,
+    playerName: string,
+    opts: { season?: string; seasonType?: string; opponent?: string; last?: number } = {},
+  ): Promise<unknown> {
+    return this.request(
+      `/v1/sports/${encodeURIComponent(sportKey)}/players/${encodeURIComponent(playerName)}/season-stats`,
+      {
+        season: opts.season,
+        season_type: opts.seasonType,
+        opponent: opts.opponent,
+        last: opts.last === undefined ? undefined : String(opts.last),
+      },
+    );
+  }
+
   getMlbGrandSalami(opts: { date?: string } = {}): Promise<unknown> {
     return this.request(`/v1/sports/baseball_mlb/grand-salami`, {
       date: opts.date,

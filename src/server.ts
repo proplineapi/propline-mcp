@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.73.0";
+export const VERSION = "0.74.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1158,6 +1158,66 @@ export const tools: ToolDef[] = [
     handler: (args) =>
       client().getTeams(args.sport_key as string, {
         search: args.search as string | undefined,
+      }),
+  },
+  {
+    name: "propline_get_standings",
+    title: "Get standings",
+    description:
+      "Free-tier endpoint. League standings: record, seed, points for and " +
+      "against, home / road records, streak and last ten per team. NFL, NBA, " +
+      "NHL, MLB, WNBA, college football and basketball, soccer leagues.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string", description: "e.g. football_nfl." },
+        season: {
+          type: "string",
+          description: "\"2026\" or \"2026-27\". Omit for the current season.",
+        },
+      },
+      required: ["sport_key"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().getStandings(args.sport_key as string, {
+        season: args.season as string | undefined,
+      }),
+  },
+  {
+    name: "propline_get_player_season_stats",
+    title: "Get player season stats",
+    description:
+      "Free-tier endpoint. One player's season: per-game averages, totals, " +
+      "season rates (fg_pct, ts_pct, ops, era, completion_pct, ...) and home / " +
+      "away / last-5 / last-10 splits. Use this for \"what is he averaging\" " +
+      "questions instead of adding up the game log.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string", description: "e.g. basketball_nba." },
+        player_name: { type: "string", description: "Player name or player_id." },
+        season: {
+          type: "string",
+          description: "\"2026\" or \"2026-27\". Omit for the latest season played.",
+        },
+        season_type: {
+          type: "string",
+          enum: ["regular", "preseason", "play_in", "postseason"],
+          description: "Default regular.",
+        },
+        opponent: { type: "string", description: "Only games against this team." },
+        last: { type: "integer", description: "Only the most recent N games (max 100)." },
+      },
+      required: ["sport_key", "player_name"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().getPlayerSeasonStats(args.sport_key as string, args.player_name as string, {
+        season: args.season as string | undefined,
+        seasonType: args.season_type as string | undefined,
+        opponent: args.opponent as string | undefined,
+        last: args.last as number | undefined,
       }),
   },
   {

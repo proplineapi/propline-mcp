@@ -78,11 +78,13 @@ The model uses these tools transparently:
 | `propline_get_parlay_link` | One bet-slip link with several legs at DraftKings, FanDuel or Fanatics, from PropLine outcome ids (the book may still refuse the combination) |
 | `propline_list_webhooks` | Streaming Lite+: list webhook subscriptions (read-only, secrets masked) |
 | `propline_get_webhook_deliveries` | Streaming Lite+: recent delivery attempts for a webhook — status, HTTP code, attempts, payload; `before_id` pages backwards. The "why isn't my webhook firing" tool |
+| `propline_get_standings` | Free: league standings with record, seed, home / road and streak |
+| `propline_get_player_season_stats` | Free: one player's season averages, totals, rates and splits |
 | `propline_create_free_api_key` | Sign the user up for a free personal key from inside the chat. Takes the email **the user gives**; the key is emailed to them (never returned), with a ready-made connector URL to reconnect. The only tool that is not read-only |
 
 ## Hosted endpoint (no install)
 
-The same 55 tools are served over **Streamable HTTP** at
+The same 59 tools are served over **Streamable HTTP** at
 
 ```
 https://mcp.prop-line.com/mcp
