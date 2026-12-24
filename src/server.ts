@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.72.0";
+export const VERSION = "0.73.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -915,7 +915,8 @@ export const tools: ToolDef[] = [
       "Hobby+ endpoint. Prices a same-game parlay at the BOOK'S OWN " +
       "correlated odds — the price a FanDuel customer would be offered for " +
       "that exact slip right now, not a model of it. bookmaker is fanduel " +
-      "(default, its own pricer), draftkings (its SGP widget's pricer), " +
+      "(default, its own pricer), draftkings (only the parlays it shows " +
+      "publicly, see propline_get_quick_sgps; anything else is a 503), " +
       "betonlineag / lowvig (the Sportcast " +
       "engine both share, same builder price), or 'all' to quote every " +
       "book on the same legs in one call — then the response is {quotes, " +
@@ -954,8 +955,8 @@ export const tools: ToolDef[] = [
           type: "boolean",
           description:
             "With bookmaker 'all': add `estimates`, PropLine's own ESTIMATE of " +
-            "the DraftKings parlay price (DraftKings' own is unavailable). NBA " +
-            "pregame, 2-3 legs. Always tell the user it is an estimate, not a " +
+            "the DraftKings parlay price (DraftKings' own is mostly unavailable). " +
+            "Pregame: NBA and NFL 2-3 legs, NHL 2 legs. Always tell the user it is an estimate, not a " +
             "DraftKings price.",
         },
         legs: {
@@ -994,6 +995,28 @@ export const tools: ToolDef[] = [
         (args.bookmaker as string | undefined) ?? "fanduel",
         args.include_estimates === true,
       ),
+  },
+  {
+    name: "propline_get_quick_sgps",
+    title: "DraftKings' ready-made same-game parlays",
+    description:
+      "The same-game parlays DraftKings itself shows for a game before it " +
+      "starts, with DraftKings' REAL prices (not estimates), shortest price " +
+      "first. Each has legs (label = DraftKings' wording; market is null for " +
+      "a leg PropLine does not carry), sgp_price, independent_price and " +
+      "correlation_factor. Pregame only; reason says why when there are " +
+      "none. Hobby+ gets prices, free gets them null.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string", description: "e.g. basketball_nba" },
+        event_id: { type: ["string", "number"] },
+      },
+      required: ["sport_key", "event_id"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().getQuickSgps(args.sport_key as string, args.event_id as string | number),
   },
   {
     name: "propline_export_odds_history",

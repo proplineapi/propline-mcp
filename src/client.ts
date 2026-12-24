@@ -309,6 +309,14 @@ export class PropLineClient {
     );
   }
 
+  /** DraftKings' own ready-made same-game parlays for a game. Pregame. */
+  getQuickSgps(sportKey: string, eventId: string | number): Promise<unknown> {
+    return this.request(
+      `/v1/sports/${encodeURIComponent(sportKey)}/events/${encodeURIComponent(String(eventId))}/sgp/quick`,
+      {},
+    );
+  }
+
   /**
    * Register a free PropLine key for an email (POST /v1/auth/register).
    * The key is EMAILED to that address and never returned — the response
