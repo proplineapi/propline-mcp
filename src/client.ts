@@ -496,11 +496,12 @@ export class PropLineClient {
 
   getLineups(
     sportKey: string,
-    opts: { team?: string; eventId?: number } = {}
+    opts: { team?: string; eventId?: number; date?: string } = {}
   ): Promise<unknown> {
     return this.request(`/v1/sports/${encodeURIComponent(sportKey)}/lineups`, {
       team: opts.team,
       event_id: opts.eventId,
+      date: opts.date,
     });
   }
 

@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.74.0";
+export const VERSION = "0.75.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1555,7 +1555,8 @@ export const tools: ToolDef[] = [
       "expected starters, then the confirmed lineup. NFL: starters, bench and " +
       "inactives from six hours before kickoff, confirmed from 90 minutes " +
       "before. NHL: scratches, dressed roster and starting goalie once filed " +
-      "(no projections). Useful for: 'who is starting for the Celtics " +
+      "(no projections). Pass date or event_id for a past game's final roster " +
+      "(NBA back to 2023-10-24). Useful for: 'who is starting for the Celtics " +
       "tonight', 'who is inactive for the Chargers' — check it before " +
       "trusting a player prop.",
     inputSchema: {
@@ -1563,7 +1564,8 @@ export const tools: ToolDef[] = [
       properties: {
         sport_key: { type: "string", description: "basketball_nba, football_nfl or hockey_nhl." },
         team: { type: "string", description: "Optional team name or abbreviation, e.g. BOS." },
-        event_id: { type: "number", description: "Optional PropLine event id." },
+        event_id: { type: "number", description: "Optional PropLine event id, past or current." },
+        date: { type: "string", description: "Optional past game date, YYYY-MM-DD (US-Eastern)." },
       },
       required: ["sport_key"],
       additionalProperties: false,
@@ -1572,6 +1574,7 @@ export const tools: ToolDef[] = [
       client().getLineups(args.sport_key as string, {
         team: args.team as string | undefined,
         eventId: args.event_id as number | undefined,
+        date: args.date as string | undefined,
       }),
   },
   {
