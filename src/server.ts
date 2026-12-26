@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.75.0";
+export const VERSION = "0.76.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1579,14 +1579,17 @@ export const tools: ToolDef[] = [
   },
   {
     name: "propline_get_nba_plays",
-    title: "Get NBA, NHL or NFL play-by-play",
+    title: "Get NBA, NHL, MLB or NFL play-by-play",
     description:
       "Free-tier endpoint. Every play of one NBA game (2019-20 season on) or " +
       "NHL game (sport_key hockey_nhl: goals, shots, blocks, faceoffs, hits, " +
       "penalties with nhl:{playerId} ids, rink x/y, strength and players on " +
       "ice from the shift charts) or NFL / college football game (sport_key " +
       "football_nfl / football_ncaaf: every play with participants as " +
-      "espn:{athleteId} + role, down, distance, yard line, yards). NBA: " +
+      "espn:{athleteId} + role, down, distance, yard line, yards) or MLB game " +
+      "(sport_key baseball_mlb: one play per plate appearance with batter and " +
+      "pitcher mlb:{id}, inning as period, half, result, bases, runners, score " +
+      "and real start/end time; set include_pitches for every pitch). NBA: " +
       "completed or live) from the NBA's own feed: period, clock, type (2pt, " +
       "3pt, freethrow, foul, substitution, rebound, turnover...), player ids " +
       "(nba:{personId}), score, shot result with assist and blocker ids, the " +
@@ -1598,12 +1601,13 @@ export const tools: ToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        event_id: { type: "number", description: "PropLine event id of an NBA or NHL game." },
-        sport_key: { type: "string", description: "basketball_nba (default), hockey_nhl, football_nfl or football_ncaaf." },
-        period: { type: "number", description: "Optional period (1-4, 5+ = overtime)." },
+        event_id: { type: "number", description: "PropLine event id of the game." },
+        sport_key: { type: "string", description: "basketball_nba (default), hockey_nhl, baseball_mlb, football_nfl or football_ncaaf." },
+        period: { type: "number", description: "Optional period (1-4, 5+ = overtime; the inning on MLB)." },
         types: { type: "string", description: "Optional comma-separated play types, e.g. 2pt,3pt,freethrow." },
-        player_id: { type: "string", description: "Optional player id (nba:{personId} or nhl:{playerId}); matches the actor or any other player on the play." },
+        player_id: { type: "string", description: "Optional player id (nba:{personId}, nhl:{playerId} or mlb:{id}); matches the actor or any other player on the play." },
         include_on_court: { type: "boolean", description: "Include on_court (NBA) / on_ice (NHL) lineups per play (default false)." },
+        include_pitches: { type: "boolean", description: "MLB: include events (every pitch, pickoff, substitution) and runners per play (default false)." },
         limit: { type: "number", description: "Max plays returned (default 200)." },
       },
       required: ["event_id"],
@@ -1624,7 +1628,7 @@ export const tools: ToolDef[] = [
       const idKeys = [
         "player_id", "assist_player_id", "block_player_id", "steal_player_id", "foul_drawn_player_id",
         "assist1_player_id", "assist2_player_id", "goalie_in_net_id", "faceoff_loser_id",
-        "hittee_player_id", "penalty_drawn_by_id",
+        "hittee_player_id", "penalty_drawn_by_id", "pitcher_id",
       ];
       const inParticipants = (p: Record<string, unknown>) =>
         Array.isArray(p.participants) &&
@@ -1637,9 +1641,16 @@ export const tools: ToolDef[] = [
       const matched = plays.length;
       const limit = typeof args.limit === "number" ? (args.limit as number) : 200;
       plays = plays.slice(0, limit).map((p) => {
-        if (args.include_on_court) return p;
-        const { on_court: _drop, on_ice: _drop2, ...rest } = p;
-        return rest;
+        const out = { ...p };
+        if (!args.include_on_court) {
+          delete out.on_court;
+          delete out.on_ice;
+        }
+        if (!args.include_pitches) {
+          delete out.events;
+          delete out.runners;
+        }
+        return out;
       });
       return { ...g, plays_matched: matched, plays };
     },
