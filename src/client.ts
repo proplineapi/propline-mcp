@@ -292,6 +292,11 @@ export class PropLineClient {
     return this.postRequest(`/v1/parlay/price`, body);
   }
 
+  /** A book's own price for one whole ticket (SGP+). Hobby+. */
+  quoteParlay(body: unknown): Promise<unknown> {
+    return this.postRequest(`/v1/parlay/quote`, body);
+  }
+
   /**
    * Price a same-game parlay at the book's own correlated odds (FanDuel
    * today). Hobby+. See the propline_price_sgp tool description.

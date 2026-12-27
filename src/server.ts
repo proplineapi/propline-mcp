@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.76.0";
+export const VERSION = "0.77.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -907,6 +907,63 @@ export const tools: ToolDef[] = [
     },
     handler: (args) =>
       client().priceParlay({ legs: args.legs, price: args.price, devig: args.devig }),
+  },
+  {
+    name: "propline_quote_parlay",
+    title: "Quote a whole ticket at the book's own price (SGP+)",
+    description:
+      "Hobby+ endpoint. The sportsbook's OWN price for one whole ticket that " +
+      "mixes same-game groups and picks from other games, any sports " +
+      "(2-15 legs, up to 10 events; legs sharing an event_id are a same-game " +
+      "group). bookmaker is fanduel (default), novig or 'all'; no other book " +
+      "is available for a ticket across games. Use this for a real quote on " +
+      "a mixed ticket, propline_price_sgp for one game only, and " +
+      "propline_price_parlay for the fair price. Legs are named exactly as " +
+      "propline_get_odds names an outcome, or by book_outcome_id. Returns " +
+      "quotes (quoted, price, independent_price, priced_at, cached), errors " +
+      "and best_bookmaker. quoted=false means the book will not take the " +
+      "ticket; refused legs carry failure_code. A 422 leg_unmatched names " +
+      "the leg to fix. Say when the quote was priced: it can move before a " +
+      "bet, and only Novig gives an expiry (expires_at). Free tier returns " +
+      "the matched legs with prices null.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        bookmaker: {
+          type: "string",
+          enum: ["fanduel", "novig", "all"],
+          description: "fanduel (default), novig, or all for both.",
+        },
+        legs: {
+          type: "array",
+          minItems: 2,
+          maxItems: 15,
+          items: {
+            type: "object",
+            properties: {
+              sport_key: { type: "string", description: "e.g. basketball_nba" },
+              event_id: { type: ["string", "number"] },
+              market: { type: "string" },
+              name: { type: "string" },
+              description: { type: "string" },
+              point: { type: ["number", "null"] },
+              period: { type: ["string", "null"] },
+              team: {
+                type: ["string", "null"],
+                description: "For a TEAM total only. Omit for the game total.",
+              },
+              book_outcome_id: { type: ["string", "null"] },
+            },
+            required: ["sport_key", "event_id"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["legs"],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      client().quoteParlay({ bookmaker: args.bookmaker ?? "fanduel", legs: args.legs }),
   },
   {
     name: "propline_price_sgp",
