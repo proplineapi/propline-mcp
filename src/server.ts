@@ -66,7 +66,12 @@ export const usingDemoKey = !apiKey;
 //
 // `clientIp` is the END user's IP on the hosted server (Fly-Client-IP). Only
 // propline_create_free_api_key reads it, to forward to the signup throttle.
-type RequestContext = { client: PropLineClient; demo: boolean; clientIp?: string };
+//
+// `gate` is the hosted server's daily limit for callers on the shared demo
+// key (visitors.ts): it gets the call's `_meta` and returns a message when
+// the call must not run. Absent for callers with their own key and on stdio.
+type Gate = (meta: Record<string, unknown> | undefined) => string | null;
+type RequestContext = { client: PropLineClient; demo: boolean; clientIp?: string; gate?: Gate };
 
 const requestClient = new AsyncLocalStorage<RequestContext>();
 
@@ -74,9 +79,9 @@ export function withClient<T>(
   c: PropLineClient,
   demo: boolean,
   fn: () => Promise<T>,
-  meta: { clientIp?: string } = {},
+  meta: { clientIp?: string; gate?: Gate } = {},
 ): Promise<T> {
-  return requestClient.run({ client: c, demo, clientIp: meta.clientIp }, fn);
+  return requestClient.run({ client: c, demo, clientIp: meta.clientIp, gate: meta.gate }, fn);
 }
 
 // Shared secret the hosted server sends with a forwarded end-user IP on
@@ -2707,6 +2712,12 @@ export function createServer(): Server {
         isError: true,
         content: withDemoNote(`Unknown tool: ${req.params.name}`),
       };
+    }
+
+    // Creating a key is the way out of the limit, so it is never limited.
+    if (tool.name !== "propline_create_free_api_key") {
+      const stop = requestClient.getStore()?.gate?.(req.params._meta);
+      if (stop) return { isError: true, content: [{ type: "text", text: stop }] };
     }
 
     try {

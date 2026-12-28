@@ -100,7 +100,7 @@ Use it from any remote-capable client — nothing to install, nothing to run.
 | ChatGPT (developer mode) | Settings → Connectors → Create → MCP server URL above |
 | Any client | Streamable HTTP, endpoint `/mcp`; `GET /` returns a JSON manifest |
 
-**Auth is per request.** Send your PropLine key as `Authorization: Bearer <key>` (or `X-API-Key: <key>`, or `?apiKey=<key>` for clients that cannot set headers). With no key the endpoint falls back to the shared free demo key — every tool works, paid features are redacted, limits are pooled. Keys are used for the one request and never stored.
+**Auth is per request.** Send your PropLine key as `Authorization: Bearer <key>` (or `X-API-Key: <key>`, or `?apiKey=<key>` for clients that cannot set headers). With no key the endpoint falls back to the shared free demo key — every tool works, paid features are redacted, limits are pooled, and each visitor gets 100 tool calls a day (a free personal key has 1,000). Callers with their own key are never limited here. Keys are used for the one request and never stored.
 
 Claude Code with your own key:
 
