@@ -12,7 +12,7 @@ const url = (path) => `http://127.0.0.1:${PORT}${path}`;
 async function start(limit) {
   child = spawn("node", ["dist/http.js"], {
     env: { ...process.env, PORT, PROPLINE_BASE_URL: `http://127.0.0.1:${API}/v1`, MCP_VISITOR_LIMIT: limit },
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "pipe"],
   });
   for (let i = 0; i < 50; i++) {
     try { if ((await fetch(url("/health"))).ok) return; } catch { /* not up yet */ }
@@ -93,9 +93,18 @@ test("listing tools does not count, and stats stay on the machine", async () => 
   assert.equal(await stats({ "fly-client-ip": "203.0.113.9" }), 404);
 });
 
-test("off switch: counts, limits nobody", async () => {
-  await stop(); await start("off");
-  assert.ok((await times(LIMIT * 3)).every((x) => !x));
-  const s = await stats();
-  assert.equal(s.limit, 0); assert.equal(s.today.calls, LIMIT * 3); assert.equal(s.today.refused, 0);
-});
+for (const off of ["off", ""]) {
+  test(`limit ${off || "unset"}: counts, limits nobody, says who a limit would stop, logs on shutdown`, async () => {
+    await stop(); await start(off);
+    assert.ok((await times(103)).every((x) => !x));
+    await call({ ip: "203.0.113.77", meta: { "openai/subject": "u9" } });
+    const s = await stats();
+    assert.equal(s.limit, 0); assert.equal(s.today.refused, 0); assert.equal(s.today.calls, 104);
+    assert.deepEqual(s.today.over_100, { visitors: 1, calls_past_100: 3 });
+    assert.deepEqual(s.today.kinds, { address: { visitors: 1, calls: 103 }, chatgpt_user: { visitors: 1, calls: 1 } });
+    let log = ""; child.stderr.on("data", (d) => (log += d));
+    await stop();
+    assert.equal(JSON.parse(/^\[visitors\] (.*)$/m.exec(log)[1]).calls, 104);
+    await start(off);
+  });
+}

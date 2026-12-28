@@ -12,15 +12,20 @@
  *    their own servers, so their users share addresses: ChatGPT sends an
  *    anonymous user id (`_meta["openai/subject"]`) and that is used; Claude
  *    sends none, so its callers are counted together and NOT limited.
- *  - MCP_VISITOR_LIMIT = calls per visitor per UTC day (default 100).
- *    `0` or `off` keeps counting and limits nobody.
- *  - Memory only: a restart or a new UTC day starts at zero. Addresses are
- *    kept as a hash with a salt that lives as long as the process.
+ *  - MCP_VISITOR_LIMIT = calls per visitor per UTC day. Unset, `0` or `off`
+ *    counts and limits nobody.
+ *  - Memory only: a restart or a new UTC day starts at zero, so the running
+ *    totals are logged every 10 minutes and on shutdown (`[visitors] {...}`,
+ *    `since` tells one run from the next). Addresses are kept as a hash with
+ *    a salt that lives as long as the process.
  */
 import { createHash, randomBytes } from "node:crypto";
 import { BlockList, isIP } from "node:net";
 
 const KEEP_DAYS = 14;
+const LOG_EVERY_MS = 10 * 60_000;
+/** Reported whatever the limit is: who a limit of this size would stop. */
+const WOULD_LIMIT = 100;
 const MAX_VISITORS = 50_000;
 const salt = randomBytes(16);
 
@@ -31,10 +36,9 @@ claude.addSubnet("153.61.208.0", 20);
 
 export function visitorLimit(raw = process.env.MCP_VISITOR_LIMIT): number {
   const v = (raw ?? "").trim().toLowerCase();
-  if (!v) return 100;
-  if (v === "off") return 0;
+  if (!v || v === "off") return 0;
   const n = Number(v);
-  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 100;
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
 }
 
 export type Caller = { ip?: string; userAgent?: string; subject?: unknown };
@@ -66,6 +70,7 @@ export function identify(c: Caller): Visitor {
 }
 
 type Row = { kind: Visitor["kind"]; app: string; calls: number; refused: number };
+const since = new Date().toISOString().slice(0, 19);
 let day = "";
 let rows = new Map<string, Row>();
 const past: ReturnType<typeof summary>[] = [];
@@ -74,12 +79,22 @@ function summary() {
   const all = [...rows.entries()];
   const calls = all.reduce((n, [, r]) => n + r.calls, 0);
   const refused = all.reduce((n, [, r]) => n + r.refused, 0);
+  const kinds: Record<string, { visitors: number; calls: number }> = {};
+  for (const [, r] of all) {
+    const k = (kinds[r.kind] ??= { visitors: 0, calls: 0 });
+    k.visitors++;
+    k.calls += r.calls;
+  }
+  const over = all.filter(([, r]) => (r.kind === "address" || r.kind === "chatgpt_user") && r.calls > WOULD_LIMIT);
   return {
     day,
+    since,
     visitors: all.length,
     calls,
     refused,
     visitors_refused: all.filter(([, r]) => r.refused).length,
+    over_100: { visitors: over.length, calls_past_100: over.reduce((n, [, r]) => n + r.calls - WOULD_LIMIT, 0) },
+    kinds,
     top: all
       .sort((a, b) => b[1].calls + b[1].refused - (a[1].calls + a[1].refused))
       .slice(0, 10)
@@ -122,6 +137,21 @@ export function allow(c: Caller, now = new Date(), limit = visitorLimit()): bool
 export function stats(now = new Date()) {
   roll(now);
   return { limit: visitorLimit(), today: summary(), past };
+}
+
+/** Write the running totals to the log. Called by http.ts. */
+export function startLogging() {
+  const log = () => {
+    roll(new Date());
+    console.error(`[visitors] ${JSON.stringify(summary())}`);
+  };
+  setInterval(log, LOG_EVERY_MS).unref();
+  for (const sig of ["SIGINT", "SIGTERM"] as const) {
+    process.once(sig, () => {
+      log();
+      process.exit(0);
+    });
+  }
 }
 
 export function limitMessage(limit = visitorLimit()): string {

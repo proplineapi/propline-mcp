@@ -13,8 +13,8 @@ primary_region = "iad"
   PORT = "8080"
   MCP_PUBLIC_URL = "https://mcp.prop-line.com"
   # Tool calls a day per visitor without their own key (src/visitors.ts).
-  # Off with no deploy: flyctl secrets set MCP_VISITOR_LIMIT=off --app propline-mcp
-  MCP_VISITOR_LIMIT = "100"
+  # "off" = count visitors, limit nobody. A number turns the limit on.
+  MCP_VISITOR_LIMIT = "off"
 
 [processes]
   app = "node dist/http.js"

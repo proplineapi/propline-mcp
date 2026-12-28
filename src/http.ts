@@ -29,7 +29,7 @@
  *                    flyctl ssh console --app propline-mcp -C "wget -qO- localhost:8080/stats"
  *
  * Env: PORT (default 8080), PROPLINE_BASE_URL (override API origin),
- * MCP_VISITOR_LIMIT (calls a day per visitor without a key, default 100, `off` = no limit).
+ * MCP_VISITOR_LIMIT (calls a day per visitor without a key; unset or `off` = count only).
  */
 
 import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -44,7 +44,7 @@ import {
   VERSION,
   withClient,
 } from "./server.js";
-import { allow, limitMessage, stats, visitorLimit } from "./visitors.js";
+import { allow, limitMessage, startLogging, stats, visitorLimit } from "./visitors.js";
 
 const PORT = Number(process.env.PORT ?? 8080);
 const BASE_URL = process.env.PROPLINE_BASE_URL;
@@ -182,6 +182,7 @@ const httpServer = createHttpServer(async (req, res) => {
   json(res, 404, { error: "not_found", endpoint: `${PUBLIC_URL}/mcp` });
 });
 
+startLogging();
 httpServer.listen(PORT, () => {
   console.error(
     `[propline-mcp ${VERSION}] streamable HTTP listening on :${PORT} (endpoint ${PUBLIC_URL}/mcp, ${tools.length} tools)`,
