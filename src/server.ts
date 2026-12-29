@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.78.0";
+export const VERSION = "0.79.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -366,6 +366,11 @@ export const tools: ToolDef[] = [
           description:
             "When true, every outcome of an exchange or prediction market (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Matchbook, Smarkets, Betfair Exchange, SX Bet, BetDEX) carries price_after_fees — the American price a retail taker actually gets after that venue's published fee — and its bookmaker block carries fee_rule. price stays gross.",
         },
+        include_volume: {
+          type: "boolean",
+          description:
+            "When true, Kalshi, Polymarket and Novig markets carry traded_volume: how much has traded so far, not what can be bet now (that is liquidity). Each line is its own market, so add the lines for a whole spread or total; the two sides of one contract share a figure. The bookmaker block carries traded_volume_unit (usd, or contracts of $1 payout on Kalshi) and traded_volume_at.",
+        },
       },
       required: ["sport_key"],
       additionalProperties: false,
@@ -380,6 +385,7 @@ export const tools: ToolDef[] = [
         includeBookIds: args.include_book_ids as boolean | undefined,
         includeDepth: args.include_depth as boolean | undefined,
         includeFees: args.include_fees as boolean | undefined,
+        includeVolume: args.include_volume as boolean | undefined,
       }),
   },
   {
