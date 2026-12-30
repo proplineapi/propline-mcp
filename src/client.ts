@@ -142,6 +142,7 @@ export class PropLineClient {
       includeDepth?: boolean;
       includeFees?: boolean;
       includeVolume?: boolean;
+      lineType?: string;
     } = {},
   ): Promise<unknown> {
     const params = {
@@ -152,6 +153,7 @@ export class PropLineClient {
       includeBookIds: opts.includeBookIds ? "true" : undefined,
       includeDepth: opts.includeDepth ? "true" : undefined,
       includeFees: opts.includeFees ? "true" : undefined,
+      line_type: opts.lineType,
       includeVolume: opts.includeVolume ? "true" : undefined,
     };
     if (opts.eventId) {
