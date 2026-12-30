@@ -745,6 +745,42 @@ export class PropLineClient {
     );
   }
 
+  getWinProbability(
+    sportKey: string,
+    opts: { eventId?: string | number } = {},
+  ): Promise<unknown> {
+    return this.request(
+      opts.eventId === undefined
+        ? `/v1/sports/${sportKey}/win-probability`
+        : `/v1/sports/${sportKey}/events/${opts.eventId}/win-probability`,
+      {},
+    );
+  }
+
+  getWinProbabilityHistory(
+    sportKey: string,
+    eventId: string | number,
+    opts: { pregameHours?: number; interval?: string } = {},
+  ): Promise<unknown> {
+    return this.request(
+      `/v1/sports/${sportKey}/events/${eventId}/win-probability/history`,
+      { pregame_hours: opts.pregameHours, interval: opts.interval },
+    );
+  }
+
+  getEventFacts(
+    sportKey: string,
+    eventId: string | number,
+    opts: { markets?: string; player?: string; limit?: number; perPlayer?: number } = {},
+  ): Promise<unknown> {
+    return this.request(`/v1/sports/${sportKey}/events/${eventId}/facts`, {
+      markets: opts.markets,
+      player: opts.player,
+      limit: opts.limit,
+      per_player: opts.perPlayer,
+    });
+  }
+
   getEventBestLine(
     sportKey: string,
     eventId: string | number,

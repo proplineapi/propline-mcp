@@ -74,6 +74,9 @@ The model uses these tools transparently:
 | `propline_get_player_trends` | Hit-rate trends — over/under/push splits over last 5/10/20/50 graded games, streak, avg actual (optional `dfs_odds_type` to scope to a PrizePicks flavor) |
 | `propline_get_event_ev` | Pro: cross-book +EV with no-vig fair lines (`devig`: multiplicative or shin; `fair_source`: pick the anchor book(s), tried in order) |
 | `propline_get_event_projections` | Hobby+: market-implied consensus projection per (market, player) |
+| `propline_get_win_probability` | Hobby+: each team's chance to win, before and during the game, from 3+ books' moneylines |
+| `propline_get_win_probability_history` | Hobby+: how a game's win probability moved |
+| `propline_get_event_facts` | Hobby+: printable facts about a game's player props |
 | `propline_get_best_line` | Hobby+: cross-book line shopping — best price per (market, player, line) across all comparable books, `all_prices` sorted best-first; optional `bookmakers` filter |
 | `propline_get_parlay_link` | One bet-slip link with several legs at DraftKings, FanDuel or Fanatics, from PropLine outcome ids (the book may still refuse the combination) |
 | `propline_list_webhooks` | Streaming Lite+: list webhook subscriptions (read-only, secrets masked) |
@@ -84,7 +87,7 @@ The model uses these tools transparently:
 
 ## Hosted endpoint (no install)
 
-The same 59 tools are served over **Streamable HTTP** at
+The same 63 tools are served over **Streamable HTTP** at
 
 ```
 https://mcp.prop-line.com/mcp
@@ -149,7 +152,7 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
 }
 ```
 
-Restart Claude Desktop. The hammer icon should show 54 PropLine tools. (Or skip the install and add `https://mcp.prop-line.com/mcp` as a custom connector — see the hosted endpoint above.)
+Restart Claude Desktop. The hammer icon should show 63 PropLine tools. (Or skip the install and add `https://mcp.prop-line.com/mcp` as a custom connector — see the hosted endpoint above.)
 
 #### Claude Code
 

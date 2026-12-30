@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.81.0";
+export const VERSION = "0.82.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -2422,6 +2422,99 @@ export const tools: ToolDef[] = [
         args.sport_key as string,
         args.event_id as string | number,
         { markets: args.markets as string | undefined },
+      ),
+  },
+  {
+    name: "propline_get_win_probability",
+    title: "Get win probability",
+    description:
+      "Each team's chance to win, before and during the game: every " +
+      "sportsbook's moneyline with its margin removed, then the median " +
+      "across 3+ books. Say 'the betting market gives X a 77% chance', not " +
+      "'PropLine predicts'. Omit event_id for every listed game of the " +
+      "sport. Null = fewer than 3 books have a fresh price. draw_prob is " +
+      "for soccer. Hobby+; the free tier gets the numbers blank.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string" },
+        event_id: { type: ["string", "number"] },
+      },
+      required: ["sport_key"],
+      additionalProperties: false,
+    },
+    handler: async (args) =>
+      client().getWinProbability(args.sport_key as string, {
+        eventId: args.event_id as string | number | undefined,
+      }),
+  },
+  {
+    name: "propline_get_win_probability_history",
+    title: "Get win probability over time",
+    description:
+      "How a game's win probability moved, pregame and in play, with the " +
+      "winner once final. Use for 'when did it swing' questions and charts. " +
+      "Use interval 5m or 15m unless detail is needed. Hobby+.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string" },
+        event_id: { type: ["string", "number"] },
+        pregame_hours: {
+          type: "number",
+          description: "Hours before the start to include, 0-168 (default 24).",
+        },
+        interval: {
+          type: "string",
+          enum: ["30s", "1m", "5m", "15m", "30m", "1h"],
+        },
+      },
+      required: ["sport_key", "event_id"],
+      additionalProperties: false,
+    },
+    handler: async (args) =>
+      client().getWinProbabilityHistory(
+        args.sport_key as string,
+        args.event_id as string | number,
+        {
+          pregameHours: args.pregame_hours as number | undefined,
+          interval: (args.interval as string | undefined) ?? "5m",
+        },
+      ),
+  },
+  {
+    name: "propline_get_event_facts",
+    title: "Get prop facts",
+    description:
+      "Printable facts about a game's player props: today's main line " +
+      "against the player's own box scores (recent games, home or away, " +
+      "against this opponent, streaks). They describe the past and the price " +
+      "already reflects them, so never present one as a good bet. NBA, WNBA, " +
+      "college basketball, NFL, college football, NHL, MLB. Hobby+; the free " +
+      "tier gets the first 3.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sport_key: { type: "string" },
+        event_id: { type: ["string", "number"] },
+        markets: { type: "string", description: "Comma-separated market keys." },
+        player: { type: "string", description: "Player name or player_id." },
+        limit: { type: "number", description: "1-200 (default 30)." },
+        per_player: { type: "number", description: "Default 3." },
+      },
+      required: ["sport_key", "event_id"],
+      additionalProperties: false,
+    },
+    handler: async (args) =>
+      client().getEventFacts(
+        args.sport_key as string,
+        args.event_id as string | number,
+        {
+          markets: args.markets as string | undefined,
+          player: args.player as string | undefined,
+          limit: args.limit as number | undefined,
+          perPlayer: args.per_player as number | undefined,
+        },
       ),
   },
   {
