@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.79.0";
+export const VERSION = "0.80.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -292,8 +292,8 @@ export const tools: ToolDef[] = [
       "and prediction markets: Kalshi, Polymarket, Polymarket US, " +
       "Matchbook, Smarkets, Novig, ProphetX, SX Bet — coverage varies by " +
       "sport). Every market carries line_type: 'main', 'alternate' or " +
-      "'milestone' (an N+ rung such as '3+ Strikeouts'); filter to " +
-      "line_type == 'main' for each book's primary line. Kalshi and " +
+      "'milestone' (an N+ rung such as '3+ Strikeouts'); pass " +
+      "line_type='main' for each book's primary line only. Kalshi and " +
       "Polymarket US rows also set line_type on each outcome. " +
       "Underdog Fantasy outcomes carry a " +
       "payout_multiplier on EVERY outcome (1.0 = standard pick, e.g. " +
@@ -366,6 +366,11 @@ export const tools: ToolDef[] = [
           description:
             "When true, every outcome of an exchange or prediction market (Kalshi, Polymarket, Polymarket US, Novig, ProphetX, Matchbook, Smarkets, Betfair Exchange, SX Bet, BetDEX) carries price_after_fees — the American price a retail taker actually gets after that venue's published fee — and its bookmaker block carries fee_rule. price stays gross.",
         },
+        line_type: {
+          type: "string",
+          description:
+            "Keep only these line types: main, alternate, milestone (comma-separated). Pass 'main' unless alternate lines are wanted: they are most of a full board, and the response is several times smaller without them.",
+        },
         include_volume: {
           type: "boolean",
           description:
@@ -386,6 +391,7 @@ export const tools: ToolDef[] = [
         includeDepth: args.include_depth as boolean | undefined,
         includeFees: args.include_fees as boolean | undefined,
         includeVolume: args.include_volume as boolean | undefined,
+        lineType: args.line_type as string | undefined,
       }),
   },
   {
