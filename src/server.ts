@@ -24,7 +24,7 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.80.0";
+export const VERSION = "0.81.0";
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -229,7 +229,11 @@ export const tools: ToolDef[] = [
     description:
       "List upcoming events for a sport. Returns each event's id, " +
       "home_team, away_team, commence_time. Use the returned event_id " +
-      "to drill into per-event odds, props, +EV, or results.",
+      "to drill into per-event odds, props, +EV, or results. " +
+      "Soccer events also say where the match sits in its competition: " +
+      "stage (league, group, round_of_16, final, ...), round, leg, " +
+      "legs_total, and extra_time_possible (can this match go to extra " +
+      "time). Filled about a week before kickoff; null = not known.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1183,7 +1187,11 @@ export const tools: ToolDef[] = [
     description:
       "Free-tier endpoint. Returns recent and live game scores plus " +
       "status (scheduled, live, final) for a sport. Useful for: 'is " +
-      "this game over yet, what was the final score'.",
+      "this game over yet, what was the final score'. Soccer rows also " +
+      "carry stage, round, leg, legs_total, extra_time_possible, " +
+      "went_to_extra_time, went_to_penalties and regulation_home_score / " +
+      "regulation_away_score (the score after 90 minutes, which books " +
+      "settle on). null = not known.",
     inputSchema: {
       type: "object",
       properties: {
