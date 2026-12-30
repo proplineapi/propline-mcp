@@ -1472,7 +1472,8 @@ export const tools: ToolDef[] = [
     name: "propline_get_book_accuracy",
     title: "Get sportsbook accuracy report",
     description:
-      "Free-tier endpoint. How well each sportsbook prices player props: " +
+      "Free-tier endpoint. How well each sportsbook prices player props " +
+      "(or, with type=game_lines, moneylines, spreads and totals): " +
       "each book's closing prop prices are de-vigged and scored (Brier) " +
       "against the real result and against the other books on the same " +
       "line. Per book: props scored, brier, consensus_brier, skill_bp " +
@@ -1493,6 +1494,13 @@ export const tools: ToolDef[] = [
           type: "string",
           description: "Optional sport key, e.g. baseball_mlb.",
         },
+        type: {
+          type: "string",
+          enum: ["props", "game_lines"],
+          description:
+            "props (default) or game_lines: full-game moneylines, spreads " +
+            "and totals in the US leagues.",
+        },
       },
       required: [],
       additionalProperties: false,
@@ -1501,6 +1509,7 @@ export const tools: ToolDef[] = [
       client().getBookAccuracy({
         days: args.days as number | undefined,
         sport: args.sport as string | undefined,
+        type: args.type as string | undefined,
       }),
   },
   {

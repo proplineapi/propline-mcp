@@ -455,8 +455,9 @@ export class PropLineClient {
     return this.request(`/v1/ids/lookup`, opts);
   }
 
-  getBookAccuracy(opts: { days?: number; sport?: string } = {}): Promise<unknown> {
+  getBookAccuracy(opts: { days?: number; sport?: string; type?: string } = {}): Promise<unknown> {
     return this.request(`/v1/books/accuracy`, {
+      type: opts.type,
       days: opts.days,
       sport: opts.sport,
     });
