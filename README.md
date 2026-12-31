@@ -50,6 +50,7 @@ The model uses these tools transparently:
 | `propline_get_resolution_summary` | Graded-prop volume + per-sport/market breakdown (free) |
 | `propline_get_event_ids` | Event id crosswalk — ESPN, MLB gamePk and each book's own event id; from/to for past seasons (free) |
 | `propline_get_book_accuracy` | Sportsbook accuracy report — how well each book prices props, vs the market (free) |
+| `propline_get_golf_leaderboard` | Live golf leaderboard; add a player for their score on every hole (free) |
 | `propline_get_golf_rounds` | A golfer's completed rounds by tour (PGA, DP World, LIV, LPGA, Korn Ferry, Champions) with L5/L10/L20 (free) |
 | `propline_get_golf_tournaments` | Golf tournaments with round data, by tour and season (free) |
 | `propline_get_injuries` | Current injury report for NFL, NCAAF, NBA, WNBA, NHL, MLB (free) |

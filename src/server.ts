@@ -24,7 +24,24 @@ import { PropLineClient, PropLineHTTPError } from "./client.js";
 
 export { PropLineClient };
 
-export const VERSION = "0.82.0";
+export const VERSION = "0.83.0";
+
+/** The whole field with every hole is ~600 KB: too much for a chat. Without a
+ *  name the hole lists go; with one, only matching golfers stay, holes too. */
+export function trimGolfLeaderboard(board: unknown, player?: string): unknown {
+  const b = board as { players?: { player_name?: string; rounds?: object[] }[] };
+  if (!Array.isArray(b?.players)) return board;
+  const { groups: _groups, courses: _courses, ...rest } = b as Record<string, unknown>;
+  const fold = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const want = player?.trim() ? fold(player.trim()) : null;
+  const players = want
+    ? b.players.filter((p) => fold(p.player_name ?? "").includes(want))
+    : b.players.map((p) => ({
+        ...p,
+        rounds: (p.rounds ?? []).map((r) => ({ ...r, holes: undefined })),
+      }));
+  return { ...rest, players };
+}
 
 // Shared public demo key. Baked in on purpose so `npx -y propline-mcp` works
 // with ZERO configuration — an AI agent can discover the server and answer
@@ -1553,6 +1570,35 @@ export const tools: ToolDef[] = [
         limit: args.limit as number | undefined,
         since: args.since as string | undefined,
       }),
+  },
+  {
+    name: "propline_get_golf_leaderboard",
+    title: "Get a live golf leaderboard",
+    description:
+      "Free-tier endpoint. This week's golf tournament (or a past one by event_id): positions, " +
+      "totals, round scores and tee times. Pass `player` to also get that golfer's score, par and " +
+      "yardage on every hole. Hole scores cover the PGA, Korn Ferry and Champions tours.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tour: {
+          type: "string",
+          description: "pga (default), dp_world, liv, lpga, korn_ferry or champions.",
+        },
+        event_id: { type: "string", description: "Optional espn_event_id of a past tournament." },
+        player: { type: "string", description: "Optional part of a golfer's name." },
+      },
+      required: [],
+      additionalProperties: false,
+    },
+    handler: async (args) =>
+      trimGolfLeaderboard(
+        await client().getGolfLeaderboard({
+          tour: args.tour as string | undefined,
+          event_id: args.event_id as string | undefined,
+        }),
+        args.player as string | undefined
+      ),
   },
   {
     name: "propline_get_golf_tournaments",

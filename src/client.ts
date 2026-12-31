@@ -474,6 +474,10 @@ export class PropLineClient {
     });
   }
 
+  getGolfLeaderboard(opts: { tour?: string; event_id?: string } = {}): Promise<unknown> {
+    return this.request(`/v1/golf/leaderboard`, { tour: opts.tour, event_id: opts.event_id });
+  }
+
   getGolfTournaments(
     opts: { tour?: string; season?: number; limit?: number } = {}
   ): Promise<unknown> {
